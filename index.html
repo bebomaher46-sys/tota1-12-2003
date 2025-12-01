@@ -1,0 +1,313 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD Tota! 🎉🔐</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Lemonada:wght@500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffe6eb;
+            font-family: 'Lemonada', cursive;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* --- شاشة الباسورد (Login) --- */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 90%;
+            width: 350px;
+            border: 2px solid #ff9a9e;
+        }
+
+        input {
+            width: 80%;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 25px;
+            border: 1px solid #ddd;
+            text-align: center;
+            font-size: 1.2rem;
+            outline: none;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        input:focus {
+            border-color: #d63384;
+            box-shadow: 0 0 8px rgba(214, 51, 132, 0.2);
+        }
+
+        button.btn-enter {
+            background: #d63384;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-family: 'Lemonada', cursive;
+        }
+
+        button.btn-enter:hover {
+            transform: scale(1.05);
+            background: #c2185b;
+        }
+
+        .error-msg {
+            color: red;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* --- الشاشة الأولى: المقدمة والأنيميشن --- */
+        #intro-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background: radial-gradient(circle, #ffdde1 0%, #ee9ca7 100%);
+        }
+
+        .text-slide {
+            font-size: 1.8rem;
+            color: #d63384;
+            display: none;
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding: 15px;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+        }
+
+        .active-text {
+            display: block;
+        }
+
+        /* --- الشاشة الثانية: الفيديو --- */
+        #video-screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        video {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 20, 147, 0.5);
+        }
+
+        /* --- الشاشة الثالثة: التورتة والختام --- */
+        #cake-screen {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, #fad0c4 0%, #ffd1ff 100%);
+            z-index: 60;
+        }
+
+        /* تنسيق التورتة (بدون تغيير) */
+        .cake { position: relative; width: 250px; height: 200px; margin-bottom: 50px; }
+        .plate { width: 270px; height: 110px; position: absolute; bottom: -10px; left: -10px; background-color: #ccc; border-radius: 50%; box-shadow: 0 2px 0 #b3b3b3, 0 4px 0 #b3b3b3, 0 5px 40px rgba(0, 0, 0, 0.5); }
+        .layer { position: absolute; display: block; width: 250px; height: 100px; border-radius: 50%; background-color: #553c13; box-shadow: 0 2px 0px #6a4b18, 0 4px 0px #33240b, 0 6px 0px #32230b, 0 8px 0px #31230b, 0 10px 0px #30220b, 0 12px 0px #2f220b, 0 14px 0px #2f210b, 0 16px 0px #2e200b, 0 18px 0px #2d200b, 0 20px 0px #2c1f0b, 0 22px 0px #2b1f0b, 0 24px 0px #2a1e0b, 0 26px 0px #2a1d0b, 0 28px 0px #291d0b, 0 30px 0px #281c0b; }
+        .layer-top { top: 0px; } .layer-middle { top: 33px; } .layer-bottom { top: 66px; }
+        .icing { top: 2px; left: 5px; background-color: #f0e4d0; width: 240px; height: 90px; border-radius: 50%; position: absolute; z-index: 1; }
+        .candle { background-color: #7B020B; width: 16px; height: 50px; border-radius: 8px / 4px; top: -20px; left: 50%; margin-left: -8px; z-index: 10; position: absolute; }
+        .flame { position: absolute; background-color: orange; width: 15px; height: 35px; border-radius: 10px 10px 10px 10px / 25px 25px 10px 10px; top: -34px; left: 50%; margin-left: -7.5px; z-index: 10; box-shadow: 0 0 10px rgba(255, 165, 0, 0.5), 0 0 20px rgba(255, 165, 0, 0.5), 0 0 60px rgba(255, 165, 0, 0.5), 0 0 80px rgba(255, 165, 0, 0.5); transform-origin: 50% 90%; animation: flicker 1s ease-in-out alternate infinite; }
+
+        .final-msg { font-size: 1.5rem; color: #c2185b; line-height: 1.8; animation: fadeInUp 2s ease; }
+        @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 80% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes flicker { 0% { transform: skewX(5deg); box-shadow: 0 0 10px orange; } 100% { transform: skewX(-5deg); box-shadow: 0 0 20px orange; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .funny-bounce { color: #ff5722; font-size: 2.5rem; display: inline-block; animation: bounce 0.5s infinite alternate; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="color: #d63384; margin-bottom: 10px;">🔐 عشان تدخلي</h2>
+            <p style="color: #666; font-size: 0.9rem;">ركزي يا اوزعة في الباسورد🌚</p>
+            <input type="text" id="passwordInput" placeholder="">
+            <button class="btn-enter" onclick="checkPassword()">دخول</button>
+            <p id="errorMsg" class="error-msg">غلط! ركزي يا توتا 😂😂</p>
+        </div>
+    </div>
+
+    <div id="intro-screen">
+        <div id="text1" class="text-slide active-text">حبيبة قلبي🌚♥️</div>
+        <div id="text2" class="text-slide">اللي مزهقاني وعلطول خنااق بس علي قلبي زي العسل🫣😂♥️♥️</div>
+        <div id="text3" class="text-slide">الأوزعة بتاعتي😂😂♥️</div>
+        <div id="text4" class="text-slide">كل سنة وانتي طيبة يا حبيبة قلبي♥️♥️</div>
+        <div id="text5" class="text-slide">كل سنة وانتي معانا دايما ومع كل اللي بتحبيهم♥️🥰🥰</div>
+        <div id="text6" class="text-slide">وعقبال مليون سنه حلوة مع بابا يسوع♥️♥️♥️🫶🏼</div>
+        <div id="text7" class="text-slide">Enjoy ya 7abibty♥️♥️🫶🏼</div>
+        <div id="text8" class="text-slide" style="font-size: 2.2rem; color: #ff5722;">استعدي للفيديو🌚</div>
+    </div>
+
+    <div id="video-screen">
+        <video id="birthdayVideo" playsinline>
+            <source src="Tota.mp4" type="video/mp4">
+        </video>
+        <button id="forcePlayBtn" style="margin-top:20px; padding:10px 20px; border:none; background:#ff4081; color:#fff; border-radius:20px; cursor:pointer; display:none;">تشغيل الفيديو</button>
+    </div>
+
+    <div id="cake-screen">
+        <div class="cake">
+            <div class="plate"></div>
+            <div class="layer layer-bottom"></div>
+            <div class="layer layer-middle"></div>
+            <div class="layer layer-top"></div>
+            <div class="icing"></div>
+            <div class="candle"><div class="flame"></div></div>
+        </div>
+        <div class="final-msg">
+            <p>كل سنة وانتي معانا دايما ومع كل اللي بتحبيهم ♥️🥰🥰</p>
+            <p>وعقبال مليون سنه حلوة مع بابا يسوع ♥️♥️♥️🫶🏼</p>
+            <p style="font-family: sans-serif; margin-top:15px; font-size: 1.8rem;">Enjoy ya 7abibty ♥️♥️🫶🏼</p>
+        </div>
+    </div>
+
+    <script>
+        // المتغيرات
+        const loginScreen = document.getElementById('login-screen');
+        const introScreen = document.getElementById('intro-screen');
+        const videoScreen = document.getElementById('video-screen');
+        const cakeScreen = document.getElementById('cake-screen');
+        const video = document.getElementById('birthdayVideo');
+        const forceBtn = document.getElementById('forcePlayBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const passInput = document.getElementById('passwordInput');
+        const CORRECT_PASSWORD = "1/12/2003";
+
+        // دالة التحقق من الباسورد
+        function checkPassword() {
+            const password = passInput.value.trim();
+            if (password === CORRECT_PASSWORD) {
+                loginScreen.style.display = 'none';
+                startCelebration();
+            } else {
+                errorMsg.style.display = 'block';
+                passInput.style.borderColor = 'red';
+                const box = document.querySelector('.login-box');
+                box.style.transform = 'translateX(10px)';
+                setTimeout(() => box.style.transform = 'translateX(0)', 100);
+            }
+        }
+
+        // عشان لما تدوس Enter تدخل علطول
+        passInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkPassword();
+            }
+        });
+
+        // دالة تشغيل العرض
+        function startCelebration() {
+            introScreen.style.display = 'flex';
+            
+            // 8 شرائح نصية
+            const texts = [
+                document.getElementById('text1'),
+                document.getElementById('text2'),
+                document.getElementById('text3'),
+                document.getElementById('text4'),
+                document.getElementById('text5'),
+                document.getElementById('text6'),
+                document.getElementById('text7'),
+                document.getElementById('text8')
+            ];
+
+            let currentText = 0;
+            // 15 ثانية مقسومة على 8 شرائح = 1875ms لكل شريحة
+            const SLIDE_DURATION = 15000 / texts.length; 
+            
+            function shootConfetti() {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+
+            // تغيير النصوص كل 1875ms
+            let textInterval = setInterval(() => {
+                texts[currentText].classList.remove('active-text');
+                currentText++;
+                if (currentText < texts.length) {
+                    texts[currentText].classList.add('active-text');
+                    shootConfetti();
+                } else {
+                    clearInterval(textInterval);
+                }
+            }, SLIDE_DURATION);
+
+            shootConfetti(); // أول فرقعة
+
+            // الانتقال للفيديو بعد 15 ثانية
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+                videoScreen.style.display = 'flex';
+                
+                var playPromise = video.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(error => {
+                        forceBtn.style.display = 'block';
+                        forceBtn.onclick = () => { video.play(); forceBtn.style.display = 'none'; };
+                    });
+                }
+            }, 15000); // 15 ثانية بالضبط
+        }
+
+        // الانتقال للتورتة لما الفيديو يخلص
+        video.onended = function() {
+            videoScreen.style.display = 'none';
+            cakeScreen.style.display = 'flex';
+            
+            var end = Date.now() + (5 * 1000);
+            var colors = ['#bb0000', '#ffffff'];
+            (function frame() {
+                confetti({ particleCount: 2, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+                confetti({ particleCount: 2, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        };
+    </script>
+</body>
+</html>
